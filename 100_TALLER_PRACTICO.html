@@ -1,0 +1,2331 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Taller Práctico - App Login/Registro Android</title>
+    <style>
+        :root {
+            --android-green: #3DDC84;
+            --android-dark: #073042;
+            --kotlin-purple: #7F52FF;
+            --compose-blue: #4285F4;
+            --room-blue: #00A3E0;
+            --text-dark: #1a1a2e;
+            --text-light: #4a4a68;
+            --bg-light: #f8f9fa;
+            --white: #ffffff;
+            --border: #e0e0e0;
+            --shadow: rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--text-dark);
+            background: var(--bg-light);
+        }
+
+        a {
+            color: var(--compose-blue);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        /* ==================== CARÁTULA ==================== */
+        .cover-page {
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--android-dark) 0%, #0a4a6b 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 60px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cover-page::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, var(--android-green) 0%, transparent 70%);
+            opacity: 0.1;
+        }
+
+        .cover-logo {
+            width: 120px;
+            height: 120px;
+            background: var(--android-green);
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 40px;
+            box-shadow: 0 20px 60px rgba(61, 220, 132, 0.3);
+            position: relative;
+            z-index: 1;
+            font-size: 60px;
+        }
+
+        .cover-title {
+            font-size: 48px;
+            font-weight: 800;
+            color: var(--white);
+            text-align: center;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 1;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .cover-subtitle {
+            font-size: 24px;
+            color: var(--android-green);
+            text-align: center;
+            margin-bottom: 40px;
+            font-weight: 500;
+            position: relative;
+            z-index: 1;
+        }
+
+        .cover-description {
+            font-size: 18px;
+            color: rgba(255, 255, 255, 0.8);
+            text-align: center;
+            max-width: 600px;
+            margin-bottom: 60px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .cover-meta {
+            display: flex;
+            gap: 40px;
+            flex-wrap: wrap;
+            justify-content: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .cover-meta-item {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 20px 30px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            text-align: center;
+        }
+
+        .cover-meta-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--android-green);
+            display: block;
+        }
+
+        .cover-meta-label {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.7);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .cover-footer {
+            position: absolute;
+            bottom: 40px;
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 14px;
+            z-index: 1;
+        }
+
+        /* ==================== PÁGINAS DE CONTENIDO ==================== */
+        .page {
+            background: var(--white);
+            padding: 60px;
+            margin: 40px auto;
+            max-width: 900px;
+            box-shadow: 0 10px 40px var(--shadow);
+            border-radius: 8px;
+        }
+
+        .page-id {
+            display: none;
+        }
+
+        /* ==================== NAVEGACIÓN ==================== */
+        .back-to-toc {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--android-green);
+            color: var(--android-dark);
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 30px;
+            transition: all 0.3s ease;
+        }
+
+        .back-to-toc:hover {
+            background: #2db86d;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(61, 220, 132, 0.4);
+            text-decoration: none;
+        }
+
+        /* ==================== ENCABEZADOS ==================== */
+        .header {
+            border-bottom: 3px solid var(--android-green);
+            padding-bottom: 20px;
+            margin-bottom: 40px;
+        }
+
+        .header-number {
+            font-size: 14px;
+            color: var(--android-green);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+        }
+
+        .header-title {
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--text-dark);
+        }
+
+        .section-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--android-dark);
+            margin: 40px 0 20px 0;
+            padding-left: 15px;
+            border-left: 4px solid var(--kotlin-purple);
+        }
+
+        .subsection-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin: 25px 0 15px 0;
+        }
+
+        /* ==================== TABLAS ==================== */
+        .config-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 30px 0;
+            background: var(--white);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px var(--shadow);
+        }
+
+        .config-table thead {
+            background: linear-gradient(135deg, var(--android-dark) 0%, #0a4a6b 100%);
+        }
+
+        .config-table th {
+            padding: 18px;
+            text-align: left;
+            color: var(--white);
+            font-weight: 600;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .config-table td {
+            padding: 15px 18px;
+            border-bottom: 1px solid var(--border);
+            font-size: 15px;
+        }
+
+        .config-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .config-table tr:hover {
+            background: var(--bg-light);
+        }
+
+        /* ==================== CÓDIGO ==================== */
+        .code-block {
+            background: #1e1e2e;
+            border-radius: 8px;
+            padding: 25px;
+            margin: 25px 0;
+            overflow-x: auto;
+            position: relative;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .code-block::before {
+            content: 'KOTLIN';
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--kotlin-purple);
+            letter-spacing: 1px;
+        }
+
+        .code-block.toml::before {
+            content: 'TOML';
+            color: var(--room-blue);
+        }
+
+        .code-block.gradle::before {
+            content: 'GRADLE';
+            color: var(--android-green);
+        }
+
+        .code-block code {
+            font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+            font-size: 13px;
+            line-height: 1.8;
+            color: #e0e0e0;
+        }
+
+        .keyword { color: #c678dd; }
+        .string { color: #98c379; }
+        .number { color: #d19a66; }
+        .comment { color: #5c6370; font-style: italic; }
+        .function { color: #61afef; }
+        .class { color: #e5c07b; }
+        .annotation { color: #e06c75; }
+
+        /* ==================== PROMPTS ==================== */
+        .prompt-section {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-left: 4px solid var(--compose-blue);
+            padding: 25px;
+            margin: 30px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .prompt-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--compose-blue);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .prompt-box {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 20px;
+            margin: 15px 0;
+            font-family: 'JetBrains Mono', 'Consolas', monospace;
+            font-size: 13px;
+            line-height: 1.7;
+            color: var(--text-dark);
+        }
+
+        .prompt-label {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+
+        .prompt-label.student {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .prompt-label.tech {
+            background: #f3e5f5;
+            color: #7b1fa2;
+        }
+
+        /* ==================== CHECKLIST ==================== */
+        .checklist {
+            list-style: none;
+            margin: 20px 0;
+        }
+
+        .checklist-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background: var(--bg-light);
+            margin: 10px 0;
+            border-radius: 6px;
+            border-left: 4px solid var(--border);
+        }
+
+        .checklist-item:hover {
+            border-left-color: var(--android-green);
+            background: #f0f7f4;
+        }
+
+        .checkbox {
+            width: 22px;
+            height: 22px;
+            border: 2px solid var(--border);
+            border-radius: 4px;
+            margin-right: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            color: var(--android-green);
+        }
+
+        .checklist-text {
+            flex: 1;
+            font-size: 15px;
+            color: var(--text-dark);
+        }
+
+        /* ==================== INFO BOX ==================== */
+        .info-box {
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            border-radius: 8px;
+            padding: 25px;
+            margin: 30px 0;
+            border: 1px solid #90caf9;
+        }
+
+        .info-box-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #1976d2;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .info-box-content {
+            color: #0d47a1;
+            font-size: 15px;
+            line-height: 1.7;
+        }
+
+        /* ==================== WARNING BOX ==================== */
+        .warning-box {
+            background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%);
+            border-radius: 8px;
+            padding: 25px;
+            margin: 30px 0;
+            border: 1px solid #ffb74d;
+        }
+
+        .warning-box-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #f57c00;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .warning-box-content {
+            color: #e65100;
+            font-size: 15px;
+            line-height: 1.7;
+        }
+
+        /* ==================== FOOTER ==================== */
+        .page-footer {
+            border-top: 2px solid var(--border);
+            padding-top: 20px;
+            margin-top: 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: var(--text-light);
+        }
+
+        .page-number {
+            background: var(--android-dark);
+            color: var(--white);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        /* ==================== SUCCESS BOX ==================== */
+        .success-box {
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+            border-radius: 8px;
+            padding: 30px;
+            margin: 30px 0;
+            border: 1px solid #a5d6a7;
+            text-align: center;
+        }
+
+        .success-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .success-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #2e7d32;
+            margin-bottom: 10px;
+        }
+
+        .success-content {
+            color: #1b5e20;
+            font-size: 16px;
+            line-height: 1.7;
+        }
+
+        /* ==================== TABLE OF CONTENTS ==================== */
+        .toc {
+            background: var(--white);
+            padding: 40px;
+            margin: 40px auto;
+            max-width: 900px;
+            border-radius: 8px;
+            box-shadow: 0 10px 40px var(--shadow);
+        }
+
+        .toc-title {
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--android-dark);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .toc-list {
+            list-style: none;
+        }
+
+        .toc-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 0;
+            border-bottom: 1px dashed var(--border);
+            font-size: 15px;
+            transition: all 0.2s ease;
+        }
+
+        .toc-item:hover {
+            background: #f0f7f4;
+            padding-left: 10px;
+            border-bottom-color: var(--android-green);
+        }
+
+        .toc-item:last-child {
+            border-bottom: none;
+        }
+
+        .toc-item-name {
+            color: var(--text-dark);
+            font-weight: 500;
+        }
+
+        .toc-item-name a {
+            color: inherit;
+        }
+
+        .toc-item-name a:hover {
+            color: var(--android-green);
+            text-decoration: none;
+        }
+
+        .toc-item-time {
+            color: var(--android-green);
+            font-weight: 700;
+            background: #e8f5e9;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+        }
+
+        /* ==================== PRINT STYLES ==================== */
+        @media print {
+            body {
+                background: white;
+            }
+
+            .page {
+                margin: 0;
+                padding: 40px;
+                box-shadow: none;
+                border-radius: 0;
+            }
+
+            .cover-page {
+                padding: 40px;
+            }
+
+            .code-block {
+                break-inside: avoid;
+            }
+
+            .config-table {
+                break-inside: avoid;
+            }
+
+            .back-to-toc {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- CARÁTULA -->
+    <div class="cover-page" id="cover">
+        <div class="cover-logo">🤖</div>
+        <h1 class="cover-title">TALLER PRÁCTICO</h1>
+        <p class="cover-subtitle">App Login/Registro en 60 Minutos</p>
+        <p class="cover-description">
+            Guía operativa paso a paso para crear tu primera app Android con Kotlin, 
+            Jetpack Compose y Room. Sin teoría, solo código.
+        </p>
+        <div class="cover-meta">
+            <div class="cover-meta-item">
+                <span class="cover-meta-value">60 min</span>
+                <span class="cover-meta-label">Tiempo Total</span>
+            </div>
+            <div class="cover-meta-item">
+                <span class="cover-meta-value">10</span>
+                <span class="cover-meta-label">Archivos Kotlin</span>
+            </div>
+            <div class="cover-meta-item">
+                <span class="cover-meta-value">4</span>
+                <span class="cover-meta-label">Pantallas</span>
+            </div>
+            <div class="cover-meta-item">
+                <span class="cover-meta-value">100%</span>
+                <span class="cover-meta-label">Funcional</span>
+            </div>
+        </div>
+        <div class="cover-footer">
+            Versión 1.0 | Kotlin 2.0.21 | Room 2.6.1 | Android Gradle Plugin 8.9.0
+        </div>
+    </div>
+
+    <!-- TABLA DE CONTENIDOS -->
+    <div class="toc" id="toc">
+        <h2 class="toc-title">📋 Contenido del Taller</h2>
+        <ul class="toc-list">
+            <li class="toc-item">
+                <span class="toc-item-name"><a href="#paso1">Paso 1: Crear Proyecto</a></span>
+                <span class="toc-item-time">5 min</span>
+            </li>
+            <li class="toc-item">
+                <span class="toc-item-name"><a href="#paso2">Paso 2: Configurar Gradle</a></span>
+                <span class="toc-item-time">5 min</span>
+            </li>
+            <li class="toc-item">
+                <span class="toc-item-name"><a href="#paso3">Paso 3: Crear Entity User</a></span>
+                <span class="toc-item-time">5 min</span>
+            </li>
+            <li class="toc-item">
+                <span class="toc-item-name"><a href="#paso4">Paso 4: Crear DAO</a></span>
+                <span class="toc-item-time">5 min</span>
+            </li>
+            <li class="toc-item">
+                <span class="toc-item-name"><a href="#paso5">Paso 5: Crear Database</a></span>
+                <span class="toc-item-time">5 min</span>
+            </li>
+            <li class="toc-item">
+                <span class="toc-item-name"><a href="#paso6">Paso 6: Crear ViewModel</a></span>
+                <span class="toc-item-time">10 min</span>
+            </li>
+            <li class="toc-item">
+                <span class="toc-item-name"><a href="#paso7">Paso 7: Crear 4 Pantallas Compose</a></span>
+                <span class="toc-item-time">15 min</span>
+            </li>
+            <li class="toc-item">
+                <span class="toc-item-name"><a href="#paso8">Paso 8: Crear Navegación</a></span>
+                <span class="toc-item-time">5 min</span>
+            </li>
+            <li class="toc-item">
+                <span class="toc-item-name"><a href="#paso9">Paso 9: Modificar MainActivity</a></span>
+                <span class="toc-item-time">3 min</span>
+            </li>
+            <li class="toc-item">
+                <span class="toc-item-name"><a href="#paso10">Paso 10: Ejecutar y Probar</a></span>
+                <span class="toc-item-time">5 min</span>
+            </li>
+        </ul>
+    </div>
+
+    <!-- PÁGINA 1: CONFIGURACIÓN -->
+    <div class="page" id="config">
+        <a href="#toc" class="back-to-toc">← Volver al Contenido</a>
+        
+        <div class="header">
+            <div class="header-number">CONFIGURACIÓN EXACTA</div>
+            <h1 class="header-title">Versiones Oficiales Validadas</h1>
+        </div>
+
+        <div class="info-box">
+            <div class="info-box-title">⚙️ IMPORTANTE</div>
+            <div class="info-box-content">
+                Estas versiones fueron extraídas de un proyecto 100% funcional y validado. 
+                Úsalas exactamente como están para evitar errores de compatibilidad.
+            </div>
+        </div>
+
+        <table class="config-table">
+            <thead>
+                <tr>
+                    <th>Componente</th>
+                    <th>Versión</th>
+                    <th>Nota</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Android Gradle Plugin</strong></td>
+                    <td>8.9.0</td>
+                    <td>Estable oficial</td>
+                </tr>
+                <tr>
+                    <td><strong>Kotlin</strong></td>
+                    <td>2.0.21</td>
+                    <td>Requiere KSP compatible</td>
+                </tr>
+                <tr>
+                    <td><strong>KSP</strong></td>
+                    <td>2.0.21-1.0.25</td>
+                    <td>Compatible con Kotlin 2.0.21</td>
+                </tr>
+                <tr>
+                    <td><strong>Room</strong></td>
+                    <td>2.6.1</td>
+                    <td>Última estable</td>
+                </tr>
+                <tr>
+                    <td><strong>Compile SDK</strong></td>
+                    <td>35</td>
+                    <td>Requerido por librerías</td>
+                </tr>
+                <tr>
+                    <td><strong>Target SDK</strong></td>
+                    <td>35</td>
+                    <td>Igual que compileSdk</td>
+                </tr>
+                <tr>
+                    <td><strong>Min SDK</strong></td>
+                    <td>24</td>
+                    <td>95%+ dispositivos Android</td>
+                </tr>
+                <tr>
+                    <td><strong>Java</strong></td>
+                    <td>VERSION_11</td>
+                    <td>Java 11 LTS</td>
+                </tr>
+                <tr>
+                    <td><strong>Compose BOM</strong></td>
+                    <td>2024.09.00</td>
+                    <td>Bill of Materials</td>
+                </tr>
+                <tr>
+                    <td><strong>ViewModel Compose</strong></td>
+                    <td>2.8.7</td>
+                    <td>Para arquitectura MVVM</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="warning-box">
+            <div class="warning-box-title">⚠️ PREVENCIÓN DE ERRORES</div>
+            <div class="warning-box-content">
+                Las versiones de Kotlin, KSP y AGP deben estar <strong>perfectamente alineadas</strong>. 
+                Kotlin 2.0.21 requiere KSP 2.0.21-1.0.25 y AGP 8.9.0. Cualquier desajuste causa errores de Gradle.
+            </div>
+        </div>
+
+        <div class="page-footer">
+            <span>Taller Práctico - App Login/Registro Android</span>
+            <span class="page-number">Configuración</span>
+        </div>
+    </div>
+
+    <!-- PÁGINA 2: PASO 1 -->
+    <div class="page" id="paso1">
+        <a href="#toc" class="back-to-toc">← Volver al Contenido</a>
+        
+        <div class="header">
+            <div class="header-number">PASO 1 DE 10</div>
+            <h1 class="header-title">Crear Proyecto (5 min)</h1>
+        </div>
+
+        <div class="subsection-title">📌 Qué y Para Qué</div>
+        <p><strong>Qué:</strong> File → New → New Project → Empty Activity → Next</p>
+        <p><strong>Para Qué:</strong> Crear la estructura base del proyecto</p>
+
+        <div class="subsection-title">⚙️ Configuración del Proyecto</div>
+        <div class="code-block">
+            <code>
+<span class="class">Name</span>: MiPrimeraApp
+<span class="class">Package name</span>: com.example.miprimeraapp
+<span class="class">Language</span>: Kotlin
+<span class="class">Minimum SDK</span>: API 24
+<span class="class">Build configuration</span>: Kotlin DSL
+            </code>
+        </div>
+
+        <div class="prompt-section">
+            <div class="prompt-title">🤖 Prompts de Inteligencia Artificial</div>
+            
+            <div class="prompt-box">
+                <span class="prompt-label student">ESTUDIANTE</span><br>
+                <strong>Acabo de crear un proyecto Android vacío en Android Studio con Kotlin. 
+                El package es com.example.miprimeraapp, minSdk API 24.</strong><br><br>
+                ¿Qué archivos debo modificar primero para empezar? 
+                Dame una lista de 3 pasos en orden.
+            </div>
+
+            <div class="prompt-box">
+                <span class="prompt-label tech">TÉCNICO</span><br>
+                <strong>Proyecto Android creado: Empty Activity, Kotlin DSL, SDK 24-35. 
+                Package: com.example.miprimeraapp.</strong><br><br>
+                ¿Cuál es el flujo de trabajo recomendado para configurar Room + Compose + MVVM desde cero? 
+                Lista priorizada de archivos a crear/modificar.
+            </div>
+        </div>
+
+        <div class="page-footer">
+            <span>Taller Práctico - App Login/Registro Android</span>
+            <span class="page-number">1 / 10</span>
+        </div>
+    </div>
+
+    <!-- PÁGINA 3: PASO 2 -->
+    <div class="page" id="paso2">
+        <a href="#toc" class="back-to-toc">← Volver al Contenido</a>
+        
+        <div class="header">
+            <div class="header-number">PASO 2 DE 10</div>
+            <h1 class="header-title">Configurar Gradle (5 min)</h1>
+        </div>
+
+        <div class="subsection-title">📌 Qué y Para Qué</div>
+        <p><strong>Qué:</strong> Editar `gradle/libs.versions.toml` con versiones exactas</p>
+        <p><strong>Para Qué:</strong> Tener todas las dependencias compatibles</p>
+
+        <div class="subsection-title">📝 Edita <code>gradle/libs.versions.toml</code></div>
+        <div class="code-block toml">
+            <code>
+<span class="comment">[versions]</span>
+agp = <span class="string">"8.9.0"</span>
+kotlin = <span class="string">"2.0.21"</span>
+coreKtx = <span class="string">"1.15.0"</span>
+lifecycleRuntimeKtx = <span class="string">"2.8.7"</span>
+activityCompose = <span class="string">"1.10.1"</span>
+composeBom = <span class="string">"2024.09.00"</span>
+room = <span class="string">"2.6.1"</span>
+ksp = <span class="string">"2.0.21-1.0.25"</span>
+
+<span class="comment">[libraries]</span>
+androidx-room-runtime = { group = <span class="string">"androidx.room"</span>, name = <span class="string">"room-runtime"</span>, version.ref = <span class="string">"room"</span> }
+androidx-room-ktx = { group = <span class="string">"androidx.room"</span>, name = <span class="string">"room-ktx"</span>, version.ref = <span class="string">"room"</span> }
+androidx-room-compiler = { group = <span class="string">"androidx.room"</span>, name = <span class="string">"room-compiler"</span>, version.ref = <span class="string">"room"</span> }
+
+<span class="comment">[plugins]</span>
+android-application = { id = <span class="string">"com.android.application"</span>, version.ref = <span class="string">"agp"</span> }
+kotlin-android = { id = <span class="string">"org.jetbrains.kotlin.android"</span>, version.ref = <span class="string">"kotlin"</span> }
+kotlin-compose = { id = <span class="string">"org.jetbrains.kotlin.plugin.compose"</span>, version.ref = <span class="string">"kotlin"</span> }
+ksp = { id = <span class="string">"com.google.devtools.ksp"</span>, version.ref = <span class="string">"ksp"</span> }
+            </code>
+        </div>
+
+        <div class="info-box">
+            <div class="info-box-title">💡 TIP</div>
+            <div class="info-box-content">
+                Después de editar, haz clic en <strong>"Sync Now"</strong> que aparece en la parte superior 
+                de Android Studio para sincronizar las dependencias.
+            </div>
+        </div>
+
+        <div class="prompt-section">
+            <div class="prompt-title">🤖 Prompts de Inteligencia Artificial</div>
+            
+            <div class="prompt-box">
+                <span class="prompt-label student">ESTUDIANTE</span><br>
+                <strong>Acabo de crear un proyecto Android vacío. Necesito configurar las dependencias para usar Room, Compose y MVVM.</strong><br><br>
+                ¿Qué debo poner en el archivo `gradle/libs.versions.toml`? Dame las versiones exactas y compatibles para Kotlin 2.0.21, Room 2.6.1 y Compose.
+            </div>
+
+            <div class="prompt-box">
+                <span class="prompt-label tech">TÉCNICO</span><br>
+                <strong>Configurar libs.versions.toml con: AGP 8.9.0, Kotlin 2.0.21, KSP 2.0.21-1.0.25, Room 2.6.1, Compose BOM 2024.09.00.</strong><br><br>
+                Generar configuración TOML completa con [versions], [libraries] y [plugins] para proyecto Android con Room + Compose + MVVM. Incluir dependencias: runtime, ktx, compiler para Room.
+            </div>
+        </div>
+
+        <div class="page-footer">
+            <span>Taller Práctico - App Login/Registro Android</span>
+            <span class="page-number">2 / 10</span>
+        </div>
+    </div>
+
+    <!-- PÁGINA 4: PASO 3 -->
+    <div class="page" id="paso3">
+        <a href="#toc" class="back-to-toc">← Volver al Contenido</a>
+        
+        <div class="header">
+            <div class="header-number">PASO 3 DE 10</div>
+            <h1 class="header-title">Crear Entity User (5 min)</h1>
+        </div>
+
+        <div class="subsection-title">📌 Qué y Para Qué</div>
+        <p><strong>Qué:</strong> Crear `app/src/main/java/com/example/miprimeraapp/data/model/User.kt`</p>
+        <p><strong>Para Qué:</strong> Definir la tabla de usuarios en SQLite</p>
+
+        <div class="subsection-title">📁 Estructura de Carpetas</div>
+        <div class="code-block">
+            <code>
+app/
+└── src/
+    └── main/
+        └── java/
+            └── com/
+                └── example/
+                    └── miprimeraapp/
+                        └── data/
+                            └── model/
+                                └── <span class="class">User.kt</span>  ← Tu Entity
+            </code>
+        </div>
+
+        <div class="subsection-title">💻 Crea <code>data/model/User.kt</code></div>
+        <div class="code-block">
+            <code>
+<span class="keyword">package</span> com.example.miprimeraapp.data.model
+
+<span class="keyword">import</span> androidx.room.Entity
+<span class="keyword">import</span> androidx.room.PrimaryKey
+
+<span class="annotation">@Entity</span>(tableName = <span class="string">"users"</span>)
+<span class="keyword">data class</span> <span class="class">User</span>(
+    <span class="annotation">@PrimaryKey</span>(autoGenerate = <span class="keyword">true</span>)
+    <span class="keyword">val</span> id: <span class="class">Int</span> = <span class="number">0</span>,
+    
+    <span class="keyword">val</span> email: <span class="class">String</span>,
+    
+    <span class="keyword">val</span> password: <span class="class">String</span>,
+    
+    <span class="keyword">val</span> name: <span class="class">String</span>
+)
+            </code>
+        </div>
+
+        <div class="info-box">
+            <div class="info-box-title">🗄️ Esquema SQL Resultante</div>
+            <div class="info-box-content">
+                <code>CREATE TABLE users (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    email TEXT NOT NULL,
+    password TEXT NOT NULL,
+    name TEXT NOT NULL
+);</code>
+            </div>
+        </div>
+
+        <div class="prompt-section">
+            <div class="prompt-title">🤖 Prompts de Inteligencia Artificial</div>
+            
+            <div class="prompt-box">
+                <span class="prompt-label student">ESTUDIANTE</span><br>
+                <strong>Necesito crear una tabla de usuarios en SQLite para guardar nombre, email y contraseña.</strong><br><br>
+                ¿Cómo creo un Entity en Room para una tabla "users" con id autoincremental, email, password y name? Muéstrame el código Kotlin completo.
+            </div>
+
+            <div class="prompt-box">
+                <span class="prompt-label tech">TÉCNICO</span><br>
+                <strong>Crear Entity User para Room: tableName="users", id @PrimaryKey(autoGenerate=true), email: String, password: String, name: String.</strong><br><br>
+                Generar data class User con anotaciones @Entity y @PrimaryKey. Package: com.example.miprimeraapp.data.model
+            </div>
+        </div>
+
+        <div class="page-footer">
+            <span>Taller Práctico - App Login/Registro Android</span>
+            <span class="page-number">3 / 10</span>
+        </div>
+    </div>
+
+    <!-- PÁGINA 5: PASO 4 -->
+    <div class="page" id="paso4">
+        <a href="#toc" class="back-to-toc">← Volver al Contenido</a>
+        
+        <div class="header">
+            <div class="header-number">PASO 4 DE 10</div>
+            <h1 class="header-title">Crear DAO (5 min)</h1>
+        </div>
+
+        <div class="subsection-title">📌 Qué y Para Qué</div>
+        <p><strong>Qué:</strong> Crear `app/src/main/java/com/example/miprimeraapp/data/dao/UserDao.kt`</p>
+        <p><strong>Para Qué:</strong> Definir operaciones CRUD para usuarios</p>
+
+        <div class="subsection-title">📁 Estructura de Carpetas</div>
+        <div class="code-block">
+            <code>
+app/
+└── src/
+    └── main/
+        └── java/
+            └── com/
+                └── example/
+                    └── miprimeraapp/
+                        └── data/
+                            └── dao/
+                                └── <span class="class">UserDao.kt</span>  ← Tu DAO
+            </code>
+        </div>
+
+        <div class="subsection-title">💻 Crea <code>data/dao/UserDao.kt</code></div>
+        <div class="code-block">
+            <code>
+<span class="keyword">package</span> com.example.miprimeraapp.data.dao
+
+<span class="keyword">import</span> androidx.room.*
+<span class="keyword">import</span> com.example.miprimeraapp.data.model.User
+
+<span class="annotation">@Dao</span>
+<span class="keyword">interface</span> <span class="class">UserDao</span> {
+    
+    <span class="annotation">@Insert</span>
+    <span class="keyword">suspend fun</span> <span class="function">insert</span>(user: User)
+    
+    <span class="annotation">@Query</span>(<span class="string">"SELECT * FROM users"</span>)
+    <span class="keyword">suspend fun</span> <span class="function">getAll</span>(): List&lt;User&gt;
+    
+    <span class="annotation">@Query</span>(<span class="string">"SELECT * FROM users WHERE email = :email"</span>)
+    <span class="keyword">suspend fun</span> <span class="function">getByEmail</span>(email: String): User?
+    
+    <span class="annotation">@Query</span>(<span class="string">"SELECT EXISTS(SELECT 1 FROM users WHERE email = :email)"</span>)
+    <span class="keyword">suspend fun</span> <span class="function">emailExists</span>(email: String): Boolean
+    
+    <span class="annotation">@Update</span>
+    <span class="keyword">suspend fun</span> <span class="function">update</span>(user: User)
+    
+    <span class="annotation">@Delete</span>
+    <span class="keyword">suspend fun</span> <span class="function">delete</span>(user: User)
+    
+    <span class="annotation">@Query</span>(<span class="string">"DELETE FROM users"</span>)
+    <span class="keyword">suspend fun</span> <span class="function">deleteAll</span>()
+}
+            </code>
+        </div>
+
+        <div class="info-box">
+            <div class="info-box-title">🔑 Operaciones CRUD</div>
+            <div class="info-box-content">
+                <strong>Insert:</strong> INSERT INTO users<br>
+                <strong>GetAll:</strong> SELECT * FROM users<br>
+                <strong>GetByEmail:</strong> SELECT * FROM users WHERE email = ?<br>
+                <strong>EmailExists:</strong> SELECT EXISTS(SELECT 1 FROM users WHERE email = ?)
+            </div>
+        </div>
+
+        <div class="prompt-section">
+            <div class="prompt-title">🤖 Prompts de Inteligencia Artificial</div>
+            
+            <div class="prompt-box">
+                <span class="prompt-label student">ESTUDIANTE</span><br>
+                <strong>Necesito crear un DAO para la tabla users con operaciones para insertar, obtener todos, buscar por email y verificar si existe.</strong><br><br>
+                ¿Cómo creo un UserDao en Room con las funciones básicas CRUD? Muéstrame el código con las anotaciones @Insert, @Query, @Update, @Delete.
+            </div>
+
+            <div class="prompt-box">
+                <span class="prompt-label tech">TÉCNICO</span><br>
+                <strong>Crear UserDao @Dao con: insert(user), getAll(): List&lt;User&gt;, getByEmail(email): User?, emailExists(email): Boolean, update(user), delete(user), deleteAll().</strong><br><br>
+                Generar interfaz UserDao con anotaciones Room para operaciones CRUD completas. Package: com.example.miprimeraapp.data.dao
+            </div>
+        </div>
+
+        <div class="page-footer">
+            <span>Taller Práctico - App Login/Registro Android</span>
+            <span class="page-number">4 / 10</span>
+        </div>
+    </div>
+
+    <!-- PÁGINA 6: PASO 5 -->
+    <div class="page" id="paso5">
+        <a href="#toc" class="back-to-toc">← Volver al Contenido</a>
+        
+        <div class="header">
+            <div class="header-number">PASO 5 DE 10</div>
+            <h1 class="header-title">Crear Database (5 min)</h1>
+        </div>
+
+        <div class="subsection-title">📌 Qué y Para Qué</div>
+        <p><strong>Qué:</strong> Crear `app/src/main/java/com/example/miprimeraapp/data/AppDatabase.kt`</p>
+        <p><strong>Para Qué:</strong> Configurar Room y obtener instancia del DAO</p>
+
+        <div class="info-box">
+            <div class="info-box-title">📦 Patrón Singleton</div>
+            <div class="info-box-content">
+                La base de datos debe ser <strong>Singleton</strong> (una sola instancia en toda la app) 
+                para evitar bloqueos y problemas de rendimiento. Room recomienda explícitamente este patrón.
+            </div>
+        </div>
+
+        <div class="subsection-title">💻 Crea <code>data/AppDatabase.kt</code></div>
+        <div class="code-block">
+            <code>
+<span class="keyword">package</span> com.example.miprimeraapp.data
+
+<span class="keyword">import</span> android.content.Context
+<span class="keyword">import</span> androidx.room.Database
+<span class="keyword">import</span> androidx.room.Room
+<span class="keyword">import</span> androidx.room.RoomDatabase
+<span class="keyword">import</span> com.example.miprimeraapp.data.dao.UserDao
+<span class="keyword">import</span> com.example.miprimeraapp.data.model.User
+
+<span class="annotation">@Database</span>(entities = [<span class="class">User</span>::<span class="keyword">class</span>], version = <span class="number">1</span>, exportSchema = <span class="keyword">false</span>)
+<span class="keyword">abstract class</span> <span class="class">AppDatabase</span> : <span class="class">RoomDatabase</span>() {
+    
+    <span class="keyword">abstract fun</span> <span class="function">userDao</span>(): UserDao
+    
+    <span class="keyword">companion object</span> {
+        <span class="annotation">@Volatile</span>
+        <span class="keyword">private var</span> INSTANCE: AppDatabase? = <span class="keyword">null</span>
+        
+        <span class="keyword">fun</span> <span class="function">getDatabase</span>(context: Context): AppDatabase {
+            <span class="keyword">return</span> INSTANCE ?: <span class="function">synchronized</span>(<span class="keyword">this</span>) {
+                <span class="keyword">val</span> instance = Room.databaseBuilder(
+                    context.applicationContext,
+                    AppDatabase::<span class="keyword">class</span>.java,
+                    <span class="string">"app_database"</span>
+                ).build()
+                INSTANCE = instance
+                instance
+            }
+        }
+    }
+}
+            </code>
+        </div>
+
+        <div class="warning-box">
+            <div class="warning-box-title">⚠️ IMPORTANTE</div>
+            <div class="warning-box-content">
+                Usa <strong>context.applicationContext</strong> en lugar de <strong>context</strong> para evitar 
+                memory leaks. El ApplicationContext vive mientras vive la app, no mientras vive una Activity.
+            </div>
+        </div>
+
+        <div class="prompt-section">
+            <div class="prompt-title">🤖 Prompts de Inteligencia Artificial</div>
+            
+            <div class="prompt-box">
+                <span class="prompt-label student">ESTUDIANTE</span><br>
+                <strong>Necesito crear la base de datos Room que sea singleton para toda la aplicación.</strong><br><br>
+                ¿Cómo creo una clase AppDatabase en Room con patrón singleton? Muéstrame el código con @Database, Room.databaseBuilder y companion object.
+            </div>
+
+            <div class="prompt-box">
+                <span class="prompt-label tech">TÉCNICO</span><br>
+                <strong>Crear AppDatabase @Database(entities=[User::class], version=1) que extienda RoomDatabase con abstract fun userDao(): UserDao.</strong><br><br>
+                Implementar patrón Singleton con @Volatile, INSTANCE y getDatabase(context) usando Room.databaseBuilder. Package: com.example.miprimeraapp.data
+            </div>
+        </div>
+
+        <div class="page-footer">
+            <span>Taller Práctico - App Login/Registro Android</span>
+            <span class="page-number">5 / 10</span>
+        </div>
+    </div>
+
+    <!-- PÁGINA 7-8: PASO 6 -->
+    <div class="page" id="paso6">
+        <a href="#toc" class="back-to-toc">← Volver al Contenido</a>
+        
+        <div class="header">
+            <div class="header-number">PASO 6 DE 10</div>
+            <h1 class="header-title">Crear ViewModel (10 min)</h1>
+        </div>
+
+        <div class="subsection-title">📌 Qué y Para Qué</div>
+        <p><strong>Qué:</strong> Crear `app/src/main/java/com/example/miprimeraapp/viewmodel/UserViewModel.kt`</p>
+        <p><strong>Para Qué:</strong> Gestionar estado de UI y operaciones de login/registro</p>
+
+        <div class="subsection-title">💻 Crea <code>viewmodel/UserViewModel.kt</code></div>
+        <div class="code-block">
+            <code>
+<span class="keyword">package</span> com.example.miprimeraapp.viewmodel
+
+<span class="keyword">import</span> androidx.lifecycle.ViewModel
+<span class="keyword">import</span> androidx.lifecycle.viewModelScope
+<span class="keyword">import</span> com.example.miprimeraapp.data.dao.UserDao
+<span class="keyword">import</span> com.example.miprimeraapp.data.model.User
+<span class="keyword">import</span> kotlinx.coroutines.flow.MutableStateFlow
+<span class="keyword">import</span> kotlinx.coroutines.flow.StateFlow
+<span class="keyword">import</span> kotlinx.coroutines.flow.asStateFlow
+<span class="keyword">import</span> kotlinx.coroutines.launch
+
+<span class="comment">// Estados de UI</span>
+<span class="keyword">data class</span> <span class="class">LoginUiState</span>(
+    <span class="keyword">val</span> email: <span class="class">String</span> = <span class="string">""</span>,
+    <span class="keyword">val</span> password: <span class="class">String</span> = <span class="string">""</span>,
+    <span class="keyword">val</span> isLoading: <span class="class">Boolean</span> = <span class="keyword">false</span>,
+    <span class="keyword">val</span> isSuccess: <span class="class">Boolean</span> = <span class="keyword">false</span>,
+    <span class="keyword">val</span> error: <span class="class">String</span>? = <span class="keyword">null</span>
+)
+
+<span class="keyword">data class</span> <span class="class">RegisterUiState</span>(
+    <span class="keyword">val</span> name: <span class="class">String</span> = <span class="string">""</span>,
+    <span class="keyword">val</span> email: <span class="class">String</span> = <span class="string">""</span>,
+    <span class="keyword">val</span> password: <span class="class">String</span> = <span class="string">""</span>,
+    <span class="keyword">val</span> confirmPassword: <span class="class">String</span> = <span class="string">""</span>,
+    <span class="keyword">val</span> isLoading: <span class="class">Boolean</span> = <span class="keyword">false</span>,
+    <span class="keyword">val</span> isSuccess: <span class="class">Boolean</span> = <span class="keyword">false</span>,
+    <span class="keyword">val</span> error: <span class="class">String</span>? = <span class="keyword">null</span>
+)
+
+<span class="keyword">data class</span> <span class="class">UsersListUiState</span>(
+    <span class="keyword">val</span> users: <span class="class">List</span>&lt;User&gt; = emptyList(),
+    <span class="keyword">val</span> isLoading: <span class="class">Boolean</span> = <span class="keyword">false</span>,
+    <span class="keyword">val</span> error: <span class="class">String</span>? = <span class="keyword">null</span>
+)
+
+<span class="keyword">class</span> <span class="class">UserViewModel</span>(
+    <span class="keyword">private val</span> userDao: UserDao
+) : <span class="class">ViewModel</span>() {
+    
+    <span class="comment">// StateFlows</span>
+    <span class="keyword">private val</span> _loginUiState = <span class="function">MutableStateFlow</span>(<span class="class">LoginUiState</span>())
+    <span class="keyword">val</span> loginUiState: <span class="class">StateFlow</span>&lt;LoginUiState&gt; = _loginUiState.asStateFlow()
+    
+    <span class="keyword">private val</span> _registerUiState = <span class="function">MutableStateFlow</span>(<span class="class">RegisterUiState</span>())
+    <span class="keyword">val</span> registerUiState: <span class="class">StateFlow</span>&lt;RegisterUiState&gt; = _registerUiState.asStateFlow()
+    
+    <span class="keyword">private val</span> _usersListUiState = <span class="function">MutableStateFlow</span>(<span class="class">UsersListUiState</span>())
+    <span class="keyword">val</span> usersListUiState: <span class="class">StateFlow</span>&lt;UsersListUiState&gt; = _usersListUiState.asStateFlow()
+    
+    <span class="comment">// Funciones de cambio de estado</span>
+    <span class="keyword">fun</span> <span class="function">onEmailChange</span>(email: String) {
+        _loginUiState.value = _loginUiState.value.copy(email = email)
+    }
+    
+    <span class="keyword">fun</span> <span class="function">onPasswordChange</span>(password: String) {
+        _loginUiState.value = _loginUiState.value.copy(password = password)
+    }
+    
+    <span class="keyword">fun</span> <span class="function">onNameChange</span>(name: String) {
+        _registerUiState.value = _registerUiState.value.copy(name = name)
+    }
+    
+    <span class="keyword">fun</span> <span class="function">onRegisterEmailChange</span>(email: String) {
+        _registerUiState.value = _registerUiState.value.copy(email = email)
+    }
+    
+    <span class="keyword">fun</span> <span class="function">onRegisterPasswordChange</span>(password: String) {
+        _registerUiState.value = _registerUiState.value.copy(password = password)
+    }
+    
+    <span class="keyword">fun</span> <span class="function">onConfirmPasswordChange</span>(confirmPassword: String) {
+        _registerUiState.value = _registerUiState.value.copy(confirmPassword = confirmPassword)
+    }
+    
+    <span class="comment">// Validaciones</span>
+    <span class="keyword">private fun</span> <span class="function">validateEmail</span>(email: String): Boolean {
+        <span class="keyword">val</span> pattern = <span class="string">"^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$"</span>
+        <span class="keyword">return</span> email.matches(pattern.toRegex())
+    }
+    
+    <span class="keyword">private fun</span> <span class="function">validatePassword</span>(password: String): Boolean {
+        <span class="keyword">return</span> password.length >= <span class="number">6</span>
+    }
+    
+    <span class="comment">// Función login()</span>
+    <span class="keyword">fun</span> <span class="function">login</span>() {
+        viewModelScope.launch {
+            _loginUiState.value = _loginUiState.value.copy(isLoading = true, error = null)
+            
+            <span class="keyword">try</span> {
+                <span class="keyword">val</span> email = _loginUiState.value.email.trim()
+                <span class="keyword">val</span> password = _loginUiState.value.password
+                
+                <span class="keyword">if</span> (!validateEmail(email)) {
+                    _loginUiState.value = _loginUiState.value.copy(
+                        isLoading = false,
+                        error = <span class="string">"El email no tiene un formato válido"</span>
+                    )
+                    <span class="keyword">return</span>@launch
+                }
+                
+                <span class="keyword">if</span> (!validatePassword(password)) {
+                    _loginUiState.value = _loginUiState.value.copy(
+                        isLoading = false,
+                        error = <span class="string">"La contraseña debe tener al menos 6 caracteres"</span>
+                    )
+                    <span class="keyword">return</span>@launch
+                }
+                
+                <span class="keyword">val</span> user = userDao.getByEmail(email)
+                
+                <span class="keyword">if</span> (user != null && user.password == password) {
+                    _loginUiState.value = _loginUiState.value.copy(
+                        isLoading = false,
+                        isSuccess = true
+                    )
+                } <span class="keyword">else</span> {
+                    _loginUiState.value = _loginUiState.value.copy(
+                        isLoading = false,
+                        error = <span class="string">"Email o contraseña incorrectos"</span>
+                    )
+                }
+            } <span class="keyword">catch</span> (e: Exception) {
+                _loginUiState.value = _loginUiState.value.copy(
+                    isLoading = false,
+                    error = <span class="string">"Error: ${e.message}"</span>
+                )
+            }
+        }
+    }
+    
+    <span class="comment">// Función register()</span>
+    <span class="keyword">fun</span> <span class="function">register</span>() {
+        viewModelScope.launch {
+            _registerUiState.value = _registerUiState.value.copy(isLoading = true, error = null)
+            
+            <span class="keyword">try</span> {
+                <span class="keyword">val</span> state = _registerUiState.value
+                
+                <span class="keyword">if</span> (state.name.isBlank() || state.name.length < <span class="number">2</span>) {
+                    _registerUiState.value = _registerUiState.value.copy(
+                        isLoading = false,
+                        error = <span class="string">"El nombre debe tener al menos 2 caracteres"</span>
+                    )
+                    <span class="keyword">return</span>@launch
+                }
+                
+                <span class="keyword">if</span> (!validateEmail(state.email)) {
+                    _registerUiState.value = _registerUiState.value.copy(
+                        isLoading = false,
+                        error = <span class="string">"El email no tiene un formato válido"</span>
+                    )
+                    <span class="keyword">return</span>@launch
+                }
+                
+                <span class="keyword">if</span> (!validatePassword(state.password)) {
+                    _registerUiState.value = _registerUiState.value.copy(
+                        isLoading = false,
+                        error = <span class="string">"La contraseña debe tener al menos 6 caracteres"</span>
+                    )
+                    <span class="keyword">return</span>@launch
+                }
+                
+                <span class="keyword">if</span> (state.password != state.confirmPassword) {
+                    _registerUiState.value = _registerUiState.value.copy(
+                        isLoading = false,
+                        error = <span class="string">"Las contraseñas no coinciden"</span>
+                    )
+                    <span class="keyword">return</span>@launch
+                }
+                
+                <span class="keyword">val</span> existingUser = userDao.getByEmail(state.email)
+                <span class="keyword">if</span> (existingUser != null) {
+                    _registerUiState.value = _registerUiState.value.copy(
+                        isLoading = false,
+                        error = <span class="string">"El email ya está registrado"</span>
+                    )
+                    <span class="keyword">return</span>@launch
+                }
+                
+                <span class="keyword">val</span> newUser = <span class="class">User</span>(
+                    email = state.email,
+                    password = state.password,
+                    name = state.name
+                )
+                
+                userDao.insert(newUser)
+                
+                _registerUiState.value = _registerUiState.value.copy(
+                    isLoading = false,
+                    isSuccess = true
+                )
+            } <span class="keyword">catch</span> (e: Exception) {
+                _registerUiState.value = _registerUiState.value.copy(
+                    isLoading = false,
+                    error = <span class="string">"Error: ${e.message}"</span>
+                )
+            }
+        }
+    }
+    
+    <span class="comment">// Función loadUsers()</span>
+    <span class="keyword">fun</span> <span class="function">loadUsers</span>() {
+        viewModelScope.launch {
+            _usersListUiState.value = _usersListUiState.value.copy(isLoading = true)
+            
+            <span class="keyword">try</span> {
+                <span class="keyword">val</span> users = userDao.getAll()
+                _usersListUiState.value = _usersListUiState.value.copy(
+                    isLoading = false,
+                    users = users
+                )
+            } <span class="keyword">catch</span> (e: Exception) {
+                _usersListUiState.value = _usersListUiState.value.copy(
+                    isLoading = false,
+                    error = <span class="string">"Error: ${e.message}"</span>
+                )
+            }
+        }
+    }
+    
+    <span class="comment">// Funciones de limpieza</span>
+    <span class="keyword">fun</span> <span class="function">clearLoginState</span>() {
+        _loginUiState.value = <span class="class">LoginUiState</span>()
+    }
+    
+    <span class="keyword">fun</span> <span class="function">clearRegisterState</span>() {
+        _registerUiState.value = <span class="class">RegisterUiState</span>()
+    }
+}
+            </code>
+        </div>
+
+        <div class="page-footer">
+            <span>Taller Práctico - App Login/Registro Android</span>
+            <span class="page-number">6 / 10</span>
+        </div>
+    </div>
+
+    <!-- PÁGINA 6B: PROMPTS VIEWMODEL -->
+    <div class="page" id="paso6b">
+        <a href="#toc" class="back-to-toc">← Volver al Contenido</a>
+        
+        <div class="header">
+            <div class="header-number">PASO 6 DE 10 (CONT.)</div>
+            <h1 class="header-title">Prompts para ViewModel</h1>
+        </div>
+
+        <div class="prompt-section">
+            <div class="prompt-title">🤖 Prompts de Inteligencia Artificial</div>
+            
+            <div class="prompt-box">
+                <span class="prompt-label student">ESTUDIANTE</span><br>
+                <strong>Necesito un ViewModel para gestionar login y registro con validaciones de email y contraseña.</strong><br><br>
+                ¿Cómo creo un UserViewModel que valide email (formato correcto), password (mínimo 6 caracteres), verifique si el email ya existe en la BD y maneje estados de carga y error?
+            </div>
+
+            <div class="prompt-box">
+                <span class="prompt-label tech">TÉCNICO</span><br>
+                <strong>Crear UserViewModel con StateFlows: loginUiState, registerUiState, usersListUiState. Incluir validación email regex, password ≥6 chars, confirmPassword match.</strong><br><br>
+                Generar funciones: login(), register(), loadUsers(), onEmailChange(), onPasswordChange(), clearLoginState(), clearRegisterState(). Usar viewModelScope.launch para operaciones BD.
+            </div>
+        </div>
+
+        <div class="info-box">
+            <div class="info-box-title">💡 TIP IA</div>
+            <div class="info-box-content">
+                Puedes pedirle a la IA: "Agrega comentarios explicando cada función del ViewModel" o "Genera tests unitarios para las validaciones del ViewModel".
+            </div>
+        </div>
+
+        <div class="page-footer">
+            <span>Taller Práctico - App Login/Registro Android</span>
+            <span class="page-number">6.5 / 10</span>
+        </div>
+    </div>
+
+    <!-- PÁGINA 9-12: PASO 7 -->
+    <div class="page" id="paso7">
+        <a href="#toc" class="back-to-toc">← Volver al Contenido</a>
+        
+        <div class="header">
+            <div class="header-number">PASO 7 DE 10</div>
+            <h1 class="header-title">Crear 4 Pantallas Compose (15 min)</h1>
+        </div>
+
+        <div class="subsection-title">📌 Qué y Para Qué</div>
+        <p><strong>Qué:</strong> Crear 4 archivos en `app/src/main/java/com/example/miprimeraapp/ui/screens/`</p>
+        <p><strong>Para Qué:</strong> Tener la interfaz de usuario de la app</p>
+
+        <div class="section-title">7.1 HomeScreen.kt</div>
+        <div class="code-block">
+            <code>
+<span class="keyword">package</span> com.example.miprimeraapp.ui.screens
+
+<span class="keyword">import</span> androidx.compose.foundation.layout.*
+<span class="keyword">import</span> androidx.compose.material3.*
+<span class="keyword">import</span> androidx.compose.runtime.Composable
+<span class="keyword">import</span> androidx.compose.ui.Alignment
+<span class="keyword">import</span> androidx.compose.ui.Modifier
+<span class="keyword">import</span> androidx.compose.ui.text.font.FontWeight
+<span class="keyword">import</span> androidx.compose.ui.unit.dp
+
+<span class="annotation">@Composable</span>
+<span class="keyword">fun</span> <span class="function">HomeScreen</span>(
+    onNavigateToLogin: () -> Unit,
+    onNavigateToRegister: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Text(
+            text = <span class="string">"¡Bienvenido!"</span>,
+            style = MaterialTheme.typography.headlineLarge,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(bottom = 32.dp)
+        )
+
+        Text(
+            text = <span class="string">"Selecciona una opción"</span>,
+            style = MaterialTheme.typography.bodyLarge,
+            modifier = Modifier.padding(bottom = 48.dp)
+        )
+
+        Button(
+            onClick = onNavigateToLogin,
+            modifier = Modifier.fillMaxWidth().height(56.dp)
+        ) {
+            Text(<span class="string">"Iniciar Sesión"</span>)
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Button(
+            onClick = onNavigateToRegister,
+            modifier = Modifier.fillMaxWidth().height(56.dp)
+        ) {
+            Text(<span class="string">"Registrarse"</span>)
+        }
+    }
+}
+            </code>
+        </div>
+
+        <div class="section-title">7.2 LoginScreen.kt</div>
+        <div class="code-block">
+            <code>
+<span class="keyword">package</span> com.example.miprimeraapp.ui.screens
+
+<span class="keyword">import</span> androidx.compose.foundation.layout.*
+<span class="keyword">import</span> androidx.compose.material3.*
+<span class="keyword">import</span> androidx.compose.runtime.*
+<span class="keyword">import</span> androidx.compose.ui.Alignment
+<span class="keyword">import</span> androidx.compose.ui.Modifier
+<span class="keyword">import</span> androidx.compose.ui.text.font.FontWeight
+<span class="keyword">import</span> androidx.compose.ui.text.input.PasswordVisualTransformation
+<span class="keyword">import</span> androidx.compose.ui.unit.dp
+<span class="keyword">import</span> androidx.hilt.navigation.compose.hiltViewModel
+<span class="keyword">import</span> com.example.miprimeraapp.viewmodel.UserViewModel
+
+<span class="annotation">@Composable</span>
+<span class="keyword">fun</span> <span class="function">LoginScreen</span>(
+    onLoginSuccess: () -> Unit,
+    onNavigateToRegister: () -> Unit,
+    viewModel: UserViewModel = hiltViewModel()
+) {
+    <span class="keyword">val</span> uiState by viewModel.loginUiState.collectAsStateWithLifecycle()
+    <span class="keyword">val</span> scaffoldState = rememberScaffoldState()
+
+    LaunchedEffect(uiState.error) {
+        uiState.error?.let { error ->
+            scaffoldState.snackbarHostState.showSnackbar(error)
+            viewModel.clearLoginState()
+        }
+    }
+
+    LaunchedEffect(uiState.isSuccess) {
+        <span class="keyword">if</span> (uiState.isSuccess) {
+            viewModel.clearLoginState()
+            onLoginSuccess()
+        }
+    }
+
+    Scaffold(scaffoldState = scaffoldState) { paddingValues ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues)
+                .padding(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Text(
+                text = <span class="string">"Iniciar Sesión"</span>,
+                style = MaterialTheme.typography.headlineLarge,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(bottom = 32.dp)
+            )
+
+            TextField(
+                value = uiState.email,
+                onValueChange = { viewModel.onEmailChange(it) },
+                label = { Text(<span class="string">"Email"</span>) },
+                placeholder = { Text(<span class="string">"tu@email.com"</span>) },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                enabled = !uiState.isLoading
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            TextField(
+                value = uiState.password,
+                onValueChange = { viewModel.onPasswordChange(it) },
+                label = { Text(<span class="string">"Contraseña"</span>) },
+                placeholder = { Text(<span class="string">"••••••••"</span>) },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                visualTransformation = PasswordVisualTransformation(),
+                enabled = !uiState.isLoading
+            )
+
+            Spacer(modifier = Modifier.height(32.dp))
+
+            Button(
+                onClick = { viewModel.login() },
+                modifier = Modifier.fillMaxWidth().height(56.dp),
+                enabled = !uiState.isLoading && uiState.email.isNotBlank() && uiState.password.isNotBlank()
+            ) {
+                <span class="keyword">if</span> (uiState.isLoading) {
+                    CircularProgressIndicator(modifier = Modifier.size(24.dp))
+                } <span class="keyword">else</span> {
+                    Text(<span class="string">"Ingresar"</span>)
+                }
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            Row {
+                Text(<span class="string">"¿No tienes cuenta?"</span>)
+                TextButton(onClick = onNavigateToRegister) {
+                    Text(<span class="string">"Regístrate aquí"</span>, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+    }
+}
+            </code>
+        </div>
+
+        <div class="page-footer">
+            <span>Taller Práctico - App Login/Registro Android</span>
+            <span class="page-number">7 / 10</span>
+        </div>
+    </div>
+
+    <!-- PÁGINA 13: PASO 7 (continuación) -->
+    <div class="page" id="paso7b">
+        <a href="#toc" class="back-to-toc">← Volver al Contenido</a>
+        
+        <div class="header">
+            <div class="header-number">PASO 7 DE 10 (CONT.)</div>
+            <h1 class="header-title">Pantallas 3 y 4</h1>
+        </div>
+
+        <div class="section-title">7.3 UserScreen.kt (Registro)</div>
+        <div class="code-block">
+            <code>
+<span class="keyword">package</span> com.example.miprimeraapp.ui.screens
+
+<span class="keyword">import</span> androidx.compose.foundation.layout.*
+<span class="keyword">import</span> androidx.compose.material3.*
+<span class="keyword">import</span> androidx.compose.runtime.*
+<span class="keyword">import</span> androidx.compose.ui.Alignment
+<span class="keyword">import</span> androidx.compose.ui.Modifier
+<span class="keyword">import</span> androidx.compose.ui.text.font.FontWeight
+<span class="keyword">import</span> androidx.compose.ui.text.input.PasswordVisualTransformation
+<span class="keyword">import</span> androidx.compose.ui.unit.dp
+<span class="keyword">import</span> androidx.hilt.navigation.compose.hiltViewModel
+
+<span class="annotation">@Composable</span>
+<span class="keyword">fun</span> <span class="function">UserScreen</span>(
+    onRegisterSuccess: () -> Unit,
+    onNavigateToLogin: () -> Unit,
+    viewModel: UserViewModel = hiltViewModel()
+) {
+    <span class="keyword">val</span> uiState by viewModel.registerUiState.collectAsStateWithLifecycle()
+    <span class="keyword">val</span> scaffoldState = rememberScaffoldState()
+
+    LaunchedEffect(uiState.error) {
+        uiState.error?.let { error ->
+            scaffoldState.snackbarHostState.showSnackbar(error)
+            viewModel.clearRegisterState()
+        }
+    }
+
+    LaunchedEffect(uiState.isSuccess) {
+        <span class="keyword">if</span> (uiState.isSuccess) {
+            viewModel.clearRegisterState()
+            onRegisterSuccess()
+        }
+    }
+
+    Scaffold(scaffoldState = scaffoldState) { paddingValues ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues)
+                .padding(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Text(
+                text = <span class="string">"Crear Cuenta"</span>,
+                style = MaterialTheme.typography.headlineLarge,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(bottom = 32.dp)
+            )
+
+            TextField(
+                value = uiState.name,
+                onValueChange = { viewModel.onNameChange(it) },
+                label = { Text(<span class="string">"Nombre"</span>) },
+                placeholder = { Text(<span class="string">"Tu nombre"</span>) },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                enabled = !uiState.isLoading
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            TextField(
+                value = uiState.email,
+                onValueChange = { viewModel.onRegisterEmailChange(it) },
+                label = { Text(<span class="string">"Email"</span>) },
+                placeholder = { Text(<span class="string">"tu@email.com"</span>) },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                enabled = !uiState.isLoading
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            TextField(
+                value = uiState.password,
+                onValueChange = { viewModel.onRegisterPasswordChange(it) },
+                label = { Text(<span class="string">"Contraseña"</span>) },
+                placeholder = { Text(<span class="string">"••••••••"</span>) },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                visualTransformation = PasswordVisualTransformation(),
+                enabled = !uiState.isLoading
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            TextField(
+                value = uiState.confirmPassword,
+                onValueChange = { viewModel.onConfirmPasswordChange(it) },
+                label = { Text(<span class="string">"Confirmar Contraseña"</span>) },
+                placeholder = { Text(<span class="string">"••••••••"</span>) },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                visualTransformation = PasswordVisualTransformation(),
+                enabled = !uiState.isLoading
+            )
+
+            Spacer(modifier = Modifier.height(32.dp))
+
+            Button(
+                onClick = { viewModel.register() },
+                modifier = Modifier.fillMaxWidth().height(56.dp),
+                enabled = !uiState.isLoading
+            ) {
+                <span class="keyword">if</span> (uiState.isLoading) {
+                    CircularProgressIndicator(modifier = Modifier.size(24.dp))
+                } <span class="keyword">else</span> {
+                    Text(<span class="string">"Registrarse"</span>)
+                }
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            Row {
+                Text(<span class="string">"¿Ya tienes cuenta?"</span>)
+                TextButton(onClick = onNavigateToLogin) {
+                    Text(<span class="string">"Inicia sesión"</span>, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+    }
+}
+            </code>
+        </div>
+
+        <div class="page-footer">
+            <span>Taller Práctico - App Login/Registro Android</span>
+            <span class="page-number">8 / 10</span>
+        </div>
+    </div>
+
+    <!-- PÁGINA 14: PASO 7 (continuación 2) -->
+    <div class="page" id="paso7c">
+        <a href="#toc" class="back-to-toc">← Volver al Contenido</a>
+        
+        <div class="header">
+            <div class="header-number">PASO 7 DE 10 (CONT.)</div>
+            <h1 class="header-title">Pantalla 4</h1>
+        </div>
+
+        <div class="section-title">7.4 ProtectedScreen.kt</div>
+        <div class="code-block">
+            <code>
+<span class="keyword">package</span> com.example.miprimeraapp.ui.screens
+
+<span class="keyword">import</span> androidx.compose.foundation.layout.*
+<span class="keyword">import</span> androidx.compose.foundation.lazy.LazyColumn
+<span class="keyword">import</span> androidx.compose.foundation.lazy.items
+<span class="keyword">import</span> androidx.compose.material3.*
+<span class="keyword">import</span> androidx.compose.runtime.*
+<span class="keyword">import</span> androidx.compose.ui.Alignment
+<span class="keyword">import</span> androidx.compose.ui.Modifier
+<span class="keyword">import</span> androidx.compose.ui.text.font.FontWeight
+<span class="keyword">import</span> androidx.compose.ui.unit.dp
+<span class="keyword">import</span> androidx.hilt.navigation.compose.hiltViewModel
+
+<span class="annotation">@Composable</span>
+<span class="keyword">fun</span> <span class="function">ProtectedScreen</span>(
+    onLogout: () -> Unit,
+    viewModel: UserViewModel = hiltViewModel()
+) {
+    <span class="keyword">val</span> uiState by viewModel.usersListUiState.collectAsStateWithLifecycle()
+
+    LaunchedEffect(Unit) {
+        viewModel.loadUsers()
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 16.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = <span class="string">"Usuarios Registrados"</span>,
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.Bold
+            )
+
+            Button(
+                onClick = onLogout,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.error
+                )
+            ) {
+                Text(<span class="string">"cerrar sesión"</span>)
+            }
+        }
+
+        Divider(modifier = Modifier.padding(bottom = 16.dp))
+
+        <span class="keyword">if</span> (uiState.isLoading) {
+            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator()
+            }
+        } <span class="keyword">else if</span> (uiState.error != null) {
+            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Text(<span class="string">"Error: ${uiState.error}"</span>, color = MaterialTheme.colorScheme.error)
+            }
+        } <span class="keyword">else if</span> (uiState.users.isEmpty()) {
+            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Text(<span class="string">"No hay usuarios registrados"</span>)
+            }
+        } <span class="keyword">else</span> {
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(uiState.users, key = { it.id }) { usuario ->
+                    Card(modifier = Modifier.fillMaxWidth()) {
+                        Column(modifier = Modifier.padding(16.dp)) {
+                            Text(
+                                text = usuario.name,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = usuario.email,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+            </code>
+        </div>
+
+        <div class="page-footer">
+            <span>Taller Práctico - App Login/Registro Android</span>
+            <span class="page-number">9 / 10</span>
+        </div>
+    </div>
+
+    <!-- PÁGINA 14B: PROMPTS PANTALLAS -->
+    <div class="page" id="paso7d">
+        <a href="#toc" class="back-to-toc">← Volver al Contenido</a>
+        
+        <div class="header">
+            <div class="header-number">PASO 7 DE 10 (CONT.)</div>
+            <h1 class="header-title">Prompts para Pantallas Compose</h1>
+        </div>
+
+        <div class="prompt-section">
+            <div class="prompt-title">🤖 Prompts de Inteligencia Artificial</div>
+            
+            <div class="prompt-box">
+                <span class="prompt-label student">ESTUDIANTE</span><br>
+                <strong>Necesito crear 4 pantallas en Jetpack Compose: Home (2 botones), Login (email, password), Registro (nombre, email, password, confirmar) y Protected (lista de usuarios + logout).</strong><br><br>
+                ¿Cómo creo cada pantalla con Column, TextField, Button y Material3? Muéstrame el código completo de cada una.
+            </div>
+
+            <div class="prompt-box">
+                <span class="prompt-label tech">TÉCNICO</span><br>
+                <strong>Crear 4 @Composable: HomeScreen(onNavigateToLogin, onNavigateToRegister), LoginScreen(onLoginSuccess, viewModel), UserScreen(onRegisterSuccess, viewModel), ProtectedScreen(onLogout, viewModel).</strong><br><br>
+                Usar TextField con onValueChange, Button con onClick, LazyColumn para listas. Incluir PasswordVisualTransformation para campos de contraseña.
+            </div>
+        </div>
+
+        <div class="prompt-section">
+            <div class="prompt-title">🎨 Prompts Específicos por Pantalla</div>
+            
+            <div class="prompt-box">
+                <span class="prompt-label student">HomeScreen</span><br>
+                <strong>Crear pantalla de inicio con título "¡Bienvenido!" y dos botones: "Iniciar Sesión" y "Registrarse" que naveguen a otras pantallas.</strong><br><br>
+                Usar Column con Arrangement.Center y Alignment.CenterHorizontally.
+            </div>
+
+            <div class="prompt-box">
+                <span class="prompt-label student">LoginScreen</span><br>
+                <strong>Crear pantalla de login con 2 TextField (email, password) y botón "Ingresar". Validar que los campos no estén vacíos.</strong><br><br>
+                Mostrar mensaje de error si las credenciales son incorrectas.
+            </div>
+
+            <div class="prompt-box">
+                <span class="prompt-label student">UserScreen</span><br>
+                <strong>Crear pantalla de registro con 4 TextField (nombre, email, password, confirmar password) y botón "Registrarse".</strong><br><br>
+                Validar que passwords coincidan y mostrar mensaje de éxito o error.
+            </div>
+
+            <div class="prompt-box">
+                <span class="prompt-label student">ProtectedScreen</span><br>
+                <strong>Crear pantalla protegida que muestre lista de usuarios y botón "cerrar sesión" en color rojo.</strong><br><br>
+                Usar LazyColumn para mostrar usuarios desde la base de datos.
+            </div>
+        </div>
+
+        <div class="page-footer">
+            <span>Taller Práctico - App Login/Registro Android</span>
+            <span class="page-number">9.5 / 10</span>
+        </div>
+    </div>
+
+    <!-- PÁGINA 15: PASO 8 -->
+    <div class="page" id="paso8">
+        <a href="#toc" class="back-to-toc">← Volver al Contenido</a>
+        
+        <div class="header">
+            <div class="header-number">PASO 8 DE 10</div>
+            <h1 class="header-title">Crear Navegación (5 min)</h1>
+        </div>
+
+        <div class="subsection-title">📌 Qué y Para Qué</div>
+        <p><strong>Qué:</strong> Crear `app/src/main/java/com/example/miprimeraapp/ui/NavigationGraph.kt`</p>
+        <p><strong>Para Qué:</strong> Conectar las 4 pantallas con navegación</p>
+
+        <div class="subsection-title">📦 Agrega dependencia en <code>app/build.gradle.kts</code></div>
+        <div class="code-block gradle">
+            <code>
+dependencies {
+    <span class="comment">// ... existentes</span>
+    implementation(<span class="string">"androidx.navigation:navigation-compose:2.7.7"</span>)
+    implementation(<span class="string">"androidx.hilt:hilt-navigation-compose:1.1.0"</span>)
+}
+            </code>
+        </div>
+
+        <div class="subsection-title">💻 Crea <code>ui/NavigationGraph.kt</code></div>
+        <div class="code-block">
+            <code>
+<span class="keyword">package</span> com.example.miprimeraapp.ui
+
+<span class="keyword">import</span> androidx.compose.runtime.Composable
+<span class="keyword">import</span> androidx.navigation.compose.NavHost
+<span class="keyword">import</span> androidx.navigation.compose.composable
+<span class="keyword">import</span> androidx.navigation.compose.rememberNavController
+<span class="keyword">import</span> com.example.miprimeraapp.ui.screens.*
+
+<span class="annotation">@Composable</span>
+<span class="keyword">fun</span> <span class="function">NavigationGraph</span>() {
+    <span class="keyword">val</span> navController = rememberNavController()
+
+    NavHost(
+        navController = navController,
+        startDestination = <span class="string">"home"</span>
+    ) {
+        composable(<span class="string">"home"</span>) {
+            HomeScreen(
+                onNavigateToLogin = { navController.navigate(<span class="string">"login"</span>) },
+                onNavigateToRegister = { navController.navigate(<span class="string">"register"</span>) }
+            )
+        }
+
+        composable(<span class="string">"login"</span>) {
+            LoginScreen(
+                onLoginSuccess = {
+                    navController.navigate(<span class="string">"protected"</span>) {
+                        popUpTo(<span class="string">"home"</span>) { inclusive = true }
+                    }
+                },
+                onNavigateToRegister = { navController.navigate(<span class="string">"register"</span>) }
+            )
+        }
+
+        composable(<span class="string">"register"</span>) {
+            UserScreen(
+                onRegisterSuccess = {
+                    navController.navigate(<span class="string">"protected"</span>) {
+                        popUpTo(<span class="string">"home"</span>) { inclusive = true }
+                    }
+                },
+                onNavigateToLogin = { navController.navigate(<span class="string">"login"</span>) }
+            )
+        }
+
+        composable(<span class="string">"protected"</span>) {
+            ProtectedScreen(
+                onLogout = {
+                    navController.navigate(<span class="string">"home"</span>) {
+                        popUpTo(<span class="string">"home"</span>) { inclusive = true }
+                    }
+                }
+            )
+        }
+    }
+}
+            </code>
+        </div>
+
+        <div class="info-box">
+            <div class="info-box-title">🔀 Navegación con popUpTo</div>
+            <div class="info-box-content">
+                <strong>popUpTo("home") { inclusive = true }</strong> elimina todas las pantallas anteriores 
+                del backstack, evitando que el usuario vuelva a pantallas protegidas con el botón "Atrás".
+            </div>
+        </div>
+
+        <div class="prompt-section">
+            <div class="prompt-title">🤖 Prompts de Inteligencia Artificial</div>
+            
+            <div class="prompt-box">
+                <span class="prompt-label student">ESTUDIANTE</span><br>
+                <strong>Necesito conectar las 4 pantallas con navegación en Android. ¿Cómo creo un NavigationGraph en Compose?</strong><br><br>
+                Muéstrame cómo usar NavHost, rememberNavController y composable para navegar entre home, login, register y protected.
+            </div>
+
+            <div class="prompt-box">
+                <span class="prompt-label tech">TÉCNICO</span><br>
+                <strong>Crear NavigationGraph con NavHost, startDestination="home". Definir 4 rutas: home, login, register, protected.</strong><br><br>
+                Usar popUpTo("home") { inclusive = true } para login→protected, register→protected, y protected→home. Package: com.example.miprimeraapp.ui
+            </div>
+        </div>
+
+        <div class="page-footer">
+            <span>Taller Práctico - App Login/Registro Android</span>
+            <span class="page-number">10 / 10</span>
+        </div>
+    </div>
+
+    <!-- PÁGINA 16: PASO 9 -->
+    <div class="page" id="paso9">
+        <a href="#toc" class="back-to-toc">← Volver al Contenido</a>
+        
+        <div class="header">
+            <div class="header-number">PASO 9 DE 10</div>
+            <h1 class="header-title">Modificar MainActivity (3 min)</h1>
+        </div>
+
+        <div class="subsection-title">📌 Qué y Para Qué</div>
+        <p><strong>Qué:</strong> Editar `app/src/main/java/com/example/miprimeraapp/MainActivity.kt`</p>
+        <p><strong>Para Qué:</strong> Usar NavigationGraph como contenido de la app</p>
+
+        <div class="subsection-title">💻 Edita <code>MainActivity.kt</code></div>
+        <div class="code-block">
+            <code>
+<span class="keyword">package</span> com.example.miprimeraapp
+
+<span class="keyword">import</span> android.os.Bundle
+<span class="keyword">import</span> androidx.activity.ComponentActivity
+<span class="keyword">import</span> androidx.activity.compose.setContent
+<span class="keyword">import</span> androidx.activity.enableEdgeToEdge
+<span class="keyword">import</span> androidx.compose.foundation.layout.fillMaxSize
+<span class="keyword">import</span> androidx.compose.material3.MaterialTheme
+<span class="keyword">import</span> androidx.compose.material3.Surface
+<span class="keyword">import</span> androidx.compose.ui.Modifier
+<span class="keyword">import</span> com.example.miprimeraapp.ui.NavigationGraph
+<span class="keyword">import</span> com.example.miprimeraapp.ui.theme.MiPrimeraAppTheme
+
+<span class="keyword">class</span> <span class="class">MainActivity</span> : <span class="class">ComponentActivity</span>() {
+    <span class="keyword">override fun</span> <span class="function">onCreate</span>(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        setContent {
+            MiPrimeraAppTheme {
+                Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    color = MaterialTheme.colorScheme.background
+                ) {
+                    NavigationGraph()
+                }
+            }
+        }
+    }
+}
+            </code>
+        </div>
+
+        <div class="info-box">
+            <div class="info-box-title">✅ MainActivity Simplificada</div>
+            <div class="info-box-content">
+                MainActivity ahora solo configura el tema y llama a NavigationGraph(). 
+                Toda la lógica de navegación y pantallas está en los Composables separados.
+            </div>
+        </div>
+
+        <div class="prompt-section">
+            <div class="prompt-title">🤖 Prompts de Inteligencia Artificial</div>
+            
+            <div class="prompt-box">
+                <span class="prompt-label student">ESTUDIANTE</span><br>
+                <strong>Ya tengo todas las pantallas y la navegación creadas. ¿Cómo modifico el MainActivity para usar mi NavigationGraph?</strong><br><br>
+                Muéstrame el código completo del MainActivity.kt que llame a NavigationGraph() dentro de setContent.
+            </div>
+
+            <div class="prompt-box">
+                <span class="prompt-label tech">TÉCNICO</span><br>
+                <strong>Modificar MainActivity : ComponentActivity para llamar NavigationGraph() en setContent {} con MiPrimeraAppTheme y Surface.</strong><br><br>
+                Incluir enableEdgeToEdge() y Modifier.fillMaxSize(). Package: com.example.miprimeraapp
+            </div>
+        </div>
+
+        <div class="page-footer">
+            <span>Taller Práctico - App Login/Registro Android</span>
+            <span class="page-number">11 / 12</span>
+        </div>
+    </div>
+
+    <!-- PÁGINA 17: PASO 10 -->
+    <div class="page" id="paso10">
+        <a href="#toc" class="back-to-toc">← Volver al Contenido</a>
+        
+        <div class="header">
+            <div class="header-number">PASO 10 DE 10</div>
+            <h1 class="header-title">Ejecutar y Probar (5 min)</h1>
+        </div>
+
+        <div class="subsection-title">📌 Qué y Para Qué</div>
+        <p><strong>Qué:</strong> Presionar Run (▶️) y seleccionar emulador</p>
+        <p><strong>Para Qué:</strong> Verificar que la app funciona completamente</p>
+
+        <div class="section-title">🧪 Pruebas a Realizar</div>
+
+        <div class="subsection-title">1. Registro</div>
+        <ul class="checklist">
+            <li class="checklist-item">
+                <span class="checkbox">☐</span>
+                <span class="checklist-text">Clic en "Registrarse" → Formulario con 4 campos</span>
+            </li>
+            <li class="checklist-item">
+                <span class="checkbox">☐</span>
+                <span class="checklist-text">Nombre: "Juan Pérez", Email: "juan@example.com"</span>
+            </li>
+            <li class="checklist-item">
+                <span class="checkbox">☐</span>
+                <span class="checklist-text">Password: "123456", Confirmar: "123456"</span>
+            </li>
+            <li class="checklist-item">
+                <span class="checkbox">☐</span>
+                <span class="checklist-text">Clic en "Registrarse" → Muestra lista con "Juan Pérez"</span>
+            </li>
+        </ul>
+
+        <div class="subsection-title">2. Login</div>
+        <ul class="checklist">
+            <li class="checklist-item">
+                <span class="checkbox">☐</span>
+                <span class="checklist-text">Cierra sesión → Vuelve a HomeScreen</span>
+            </li>
+            <li class="checklist-item">
+                <span class="checkbox">☐</span>
+                <span class="checklist-text">Clic en "Iniciar Sesión" → Formulario con 2 campos</span>
+            </li>
+            <li class="checklist-item">
+                <span class="checkbox">☐</span>
+                <span class="checklist-text">Email: "juan@example.com", Password: "123456"</span>
+            </li>
+            <li class="checklist-item">
+                <span class="checkbox">☐</span>
+                <span class="checklist-text">Clic en "Ingresar" → Muestra lista con "Juan Pérez"</span>
+            </li>
+        </ul>
+
+        <div class="subsection-title">3. Logout</div>
+        <ul class="checklist">
+            <li class="checklist-item">
+                <span class="checkbox">☐</span>
+                <span class="checklist-text">Clic en "cerrar sesión" (rojo) → Vuelve a HomeScreen</span>
+            </li>
+            <li class="checklist-item">
+                <span class="checkbox">☐</span>
+                <span class="checklist-text">Botón Atrás NO vuelve a ProtectedScreen</span>
+            </li>
+        </ul>
+
+        <div class="success-box">
+            <div class="success-icon">🏆</div>
+            <div class="success-title">¡APP COMPLETADA!</div>
+            <div class="success-content">
+                <strong>Tiempo total:</strong> 60 minutos<br>
+                <strong>Archivos creados:</strong> 10 archivos Kotlin<br>
+                <strong>Funcionalidad:</strong> Login + Registro + SQLite + MVVM + Navegación
+            </div>
+        </div>
+
+        <div class="prompt-section">
+            <div class="prompt-title">🤖 Prompts de Inteligencia Artificial para Depuración</div>
+            
+            <div class="prompt-box">
+                <span class="prompt-label student">ERROR COMÚN</span><br>
+                <strong>La app se cierra al abrir. En Logcat dice "Database not found". ¿Qué hago?</strong><br><br>
+                Pregunta a la IA: "Mi app Android con Room crasha al iniciar, Logcat dice 'Database not found'. ¿Cómo verifico que AppDatabase.getDatabase() se está llamando correctamente?"
+            </div>
+
+            <div class="prompt-box">
+                <span class="prompt-label student">ERROR COMÚN</span><br>
+                <strong>El login no funciona, siempre dice "credenciales incorrectas" aunque los datos estén bien.</strong><br><br>
+                Pregunta a la IA: "Mi función login() en Room no encuentra el usuario aunque sé que existe en la BD. ¿Cómo depuro queries en Room DAO?"
+            </div>
+
+            <div class="prompt-box">
+                <span class="prompt-label tech">DEPURACIÓN AVANZADA</span><br>
+                <strong>Activar logs de Room para ver queries SQL ejecutadas.</strong><br><br>
+                Pregunta a la IA: "¿Cómo configuro Room con setJournalMode(WAL) y habilito logging de queries SQL para depurar en Android Studio?"
+            </div>
+
+            <div class="prompt-box">
+                <span class="prompt-label tech">PRUEBAS</span><br>
+                <strong>Generar tests unitarios para el ViewModel.</strong><br><br>
+                Pregunta a la IA: "Genera tests unitarios con JUnit para UserViewModel: testLoginSuccess, testLoginWrongPassword, testRegisterExistingEmail, testValidateEmail"
+            </div>
+        </div>
+
+        <div class="page-footer">
+            <span>Taller Práctico - App Login/Registro Android</span>
+            <span class="page-number">12 / 12</span>
+        </div>
+    </div>
+
+    <!-- PÁGINA FINAL: CHECKLIST -->
+    <div class="page" id="checklist">
+        <a href="#toc" class="back-to-toc">← Volver al Contenido</a>
+        
+        <div class="header">
+            <div class="header-number">CHECKLIST FINAL</div>
+            <h1 class="header-title">Verificación Completa</h1>
+        </div>
+
+        <ul class="checklist">
+            <li class="checklist-item">
+                <span class="checkbox">☐</span>
+                <span class="checklist-text">Gradle sync sin errores</span>
+            </li>
+            <li class="checklist-item">
+                <span class="checkbox">☐</span>
+                <span class="checklist-text">App abre en emulador</span>
+            </li>
+            <li class="checklist-item">
+                <span class="checkbox">☐</span>
+                <span class="checklist-text">HomeScreen muestra 2 botones</span>
+            </li>
+            <li class="checklist-item">
+                <span class="checkbox">☐</span>
+                <span class="checklist-text">Registro guarda usuario en BD</span>
+            </li>
+            <li class="checklist-item">
+                <span class="checkbox">☐</span>
+                <span class="checklist-text">Login valida credenciales</span>
+            </li>
+            <li class="checklist-item">
+                <span class="checkbox">☐</span>
+                <span class="checklist-text">ProtectedScreen muestra lista</span>
+            </li>
+            <li class="checklist-item">
+                <span class="checkbox">☐</span>
+                <span class="checklist-text">Logout vuelve a Home</span>
+            </li>
+            <li class="checklist-item">
+                <span class="checkbox">☐</span>
+                <span class="checklist-text">Botón Atrás no vuelve a Protected</span>
+            </li>
+        </ul>
+
+        <div class="success-box" style="margin-top: 40px;">
+            <div class="success-icon">🎉</div>
+            <div class="success-title">¡FIN DEL TALLER PRÁCTICO!</div>
+            <div class="success-content">
+                Has completado todos los pasos. Tu app de Login/Registro está lista.
+            </div>
+        </div>
+
+        <div class="page-footer">
+            <span>Taller Práctico - App Login/Registro Android</span>
+            <span class="page-number">Checklist</span>
+        </div>
+    </div>
+
+    <!-- SCRIPT PARA SCROLL SUAVE -->
+    <script>
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
